@@ -396,7 +396,7 @@ def connect_all(list_of_ips, common_username, common_password):
         temp_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         try:
             print("Trying to connect:", ip)
-            temp_client.connect(hostname = ip, username = common_username, password = common_password, port = 22, timeout=5)
+            temp_client.connect(hostname = ip, username = common_username, password = common_password, port = 2222, timeout=5)
             list_of_clients.append(temp_client)
             print("connected: ", ip)
 
@@ -580,7 +580,7 @@ def connect_default(cmd):
 
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(hostname = "10.198.122.106", username = "machine", password = "machine@123", port = 22)
+    client.connect(hostname = "10.198.122.106", username = "machine", password = "machine@123", port = 2222)
 
     print("client connected")
 
@@ -831,7 +831,17 @@ def change_passwd_all():
         
 
 def user_add_all():
-    pass
+    global list_of_clients, main_frame
+
+    list_of_new_users = get_password.get_new_passwd(main_frame)
+    print("got the list of users ",list_of_new_users)
+
+    user_add_cmd = config.get("system_cmd", "USER_ADD")
+
+    for new_user in list_of_new_users:
+        print("Adding user:", new_user[0])
+        run_cmd_all(list_of_clients, user_add_cmd + " " + new_user[0], username_entry.get(), password_entry.get(), isSUDO=True)
+        run_cmd_all(list_of_clients, f"echo '{new_user[0]}:{new_user[1]}' | sudo chpasswd", username_entry.get(), password_entry.get(), isSUDO=True)
 
     
 def user_del_all():
